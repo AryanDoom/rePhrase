@@ -6,11 +6,10 @@
   <title>Rephrase</title>
   <style>
     :root {
-      --bg: #09090b;
-      --panel: #111114;
-      --muted: #8a8a94;
-      --accent: #f6f4ff;
-      --glow: #b69cff;
+      --bg: #080808;
+      --panel: #151515;
+      --muted: #888;
+      --accent: #f5f5f5;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,7 +19,7 @@
       color: var(--accent);
       font-family: system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
-      background-image: radial-gradient(ellipse at 50% 0%, #38275a33, transparent 55%);
+      background-image: none;
     }
     /* Remove all default margins/paddings from html */
     html { height: 100%; margin: 0; padding: 0; }
@@ -28,48 +27,47 @@
     .wrap {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: flex-start;
       min-height: 100vh;
       width: 100%;
-      padding: clamp(1.25rem, 5vw, 4rem);
+      padding: 2.5rem clamp(1.25rem, 5vw, 4rem) 180px;
       max-width: 920px;
       margin: 0 auto;
     }
-    .brand { color: #b8a3ec; text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; margin-bottom: 1rem; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -.06em; margin: 0 0 .6rem; }
-    .intro { color: var(--muted); margin: 0 0 2rem; }
+    .brand { color: #fff; text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; margin-bottom: .45rem; }
+    .tagline { color: var(--muted); margin: 0; }
     textarea {
       width: 100%;
       min-height: 140px;
       font-size: 1rem;
       padding: 1rem;
-      background: #111114;
-      border: 1px solid #34313d;
+      background: transparent;
+      border: 0;
       color: #fff;
-      border-radius: 14px;
+      border-radius: 0;
       resize: vertical;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0;
       font-family: inherit;
       line-height: 1.55;
       transition: border-color .2s, box-shadow .2s;
     }
-    textarea:focus { outline: none; border-color: #9d7ee5; box-shadow: 0 0 0 4px #9d7ee51c; }
+    textarea:focus { outline: none; box-shadow: none; }
     button {
       font-size: 1rem;
       padding: 0.7rem 1.4rem;
-      background: #a88be9;
+      background: #f1f1f1;
       color: #fff;
       border: none;
-      border-radius: 10px;
+      border-radius: 50%;
       cursor: pointer;
       font-family: inherit;
       transition: background 0.2s;
     }
-    button:hover { background: #b99df5; }
+    button:hover { background: #fff; color: #000; }
     button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     button:disabled {
-      background: #4e4268;
+      background: #333;
       cursor: default;
     }
     .result {
@@ -77,23 +75,35 @@
       width: 100%;
       margin-top: 2rem;
     }
-    .thinking { width: 100%; margin: .25rem 0 1rem; color: #d9caff; }
+    .thinking { width: 100%; margin: 2rem 0 1rem; color: #ddd; }
     .thinking[hidden] { display: none; }
-    .thought-head { width: 100%; display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; background: #17151d; border: 1px solid #342b43; border-radius: 12px; color: inherit; text-align: left; }
-    .thought-mark { color: #c0a2ff; display: inline-flex; opacity: .55; transition: opacity .35s ease; }
+    .thought-head { width: auto; display: flex; align-items: center; gap: .65rem; padding: .45rem 0; background: transparent; border: 0; border-radius: 0; color: inherit; text-align: left; }
+    .thought-mark { display: inline-flex; width: .55rem; height: .55rem; border: 1px solid #ddd; border-radius: 50%; opacity: .55; transition: opacity .35s ease; }
     .thinking[data-working] .thought-mark { animation: breathe 1.6s ease-in-out infinite; }
     .thought-label { flex: 1; position: relative; overflow: hidden; }
     .thought-label::after { content: ''; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(100deg, transparent, #ffffff16, transparent); }
     .thinking[data-working] .thought-label::after { animation: shimmer 1.8s linear infinite; }
-    .thought-timer { color: #92889f; font-variant-numeric: tabular-nums; font-size: .85rem; }
-    .thought-chevron { color: #92889f; transition: transform .2s; }
+    .thought-timer { color: #888; font-variant-numeric: tabular-nums; font-size: .85rem; }
+    .thought-chevron { color: #888; transition: transform .2s; }
     .thinking[data-open] .thought-chevron { transform: rotate(180deg); }
-    .thought-steps { display: grid; gap: .65rem; padding: .9rem 1rem .35rem 1.25rem; color: #958f9d; font-size: .88rem; }
+    .thought-steps { display: grid; gap: .65rem; padding: .5rem 1rem .35rem 1.25rem; color: #888; font-size: .88rem; }
     .thinking:not([data-open]) .thought-steps { display: none; }
     .thought-step { display: flex; align-items: center; gap: .65rem; }
-    .thought-step[data-done] { color: #c7bdde; }
-    .step-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #b69cff; box-shadow: 0 0 0 .25rem #b69cff20; }
-    .thought-step[data-done] .step-dot { width: .42rem; height: .42rem; margin: .04rem; background: #76688f; box-shadow: none; }
+    .thought-step[data-done] { color: #ccc; }
+    .step-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #ddd; box-shadow: 0 0 0 .25rem #ffffff14; }
+    .thought-step[data-done] .step-dot { width: .42rem; height: .42rem; margin: .04rem; background: #777; box-shadow: none; }
+    .composer-dock { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; padding: 1.5rem max(1.25rem, calc((100vw - 760px) / 2)) 1.25rem; background: linear-gradient(transparent, #080808 22%); }
+    .prompt-bar { width: 100%; padding: .75rem .8rem .55rem; background: #151515; border: 1px solid #343434; border-radius: 22px; box-shadow: 0 16px 50px #0009; }
+    .prompt-bar textarea { display: block; width: 100%; max-height: 160px; min-height: 28px; padding: .3rem .35rem .7rem; resize: none; font-size: 1rem; line-height: 1.4; }
+    .prompt-bar__tools { display: flex; align-items: center; justify-content: flex-end; }
+    .prompt-hint { margin-right: auto; padding-left: .35rem; color: #777; font-size: .75rem; }
+    .prompt-bar button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: #eee; color: #080808; transition: transform .15s ease, background .15s ease; }
+    .prompt-bar button:hover { background: #fff; transform: translateY(-1px); }
+    .prompt-bar button:disabled { background: #3a3a3a; color: #888; transform: none; }
+    .prompt-bar button svg { width: 19px; height: 19px; }
+    .send-stop { display: none; width: 11px; height: 11px; border-radius: 2px; background: currentColor; }
+    .prompt-bar button[data-busy] .send-arrow { display: none; }
+    .prompt-bar button[data-busy] .send-stop { display: block; }
     .thought-step[data-current] .step-dot { animation: breathe 1s ease-in-out infinite; }
     @keyframes breathe { 50% { opacity: .45; transform: scale(.82); } }
     @keyframes shimmer { to { transform: translateX(110%); } }
@@ -101,9 +111,10 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
     }
     .result pre {
-      background: #111;
+      background: #151515;
       padding: 1rem 1.2rem;
       border-radius: 12px;
+      white-space: pre-wrap;
       overflow-x: auto;
       font-size: 0.95rem;
       line-height: 1.5;
@@ -111,10 +122,10 @@
     .copy {
       margin-top: 0.8rem;
       padding: 0.6rem 1.2rem;
-      background: #222;
+      background: #292929;
       color: #fff;
       border: none;
-      border-radius: 9px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.9rem;
       float: right;
@@ -128,7 +139,7 @@
       max-width: 100%;
     }
     .instructions a {
-      color: #66d;
+      color: #ddd;
       text-decoration: none;
     }
     .instructions a:hover { text-decoration: underline; }
@@ -136,14 +147,11 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="brand">Rephrase · Prompt studio</div>
-    <h1>Make your prompt<br>clearer.</h1>
-    <p class="intro">Turn a rough thought into a prompt that gets better results.</p>
-    <textarea id="prompt" placeholder="Paste your prompt here..." aria-label="Prompt input"></textarea>
-    <button id="submit" aria-label="Submit prompt">✨ &nbsp;Refine prompt</button>
+    <div class="brand">Rephrase</div>
+    <p class="tagline">rePhrase your prompts into slightly better ones</p>
     <section class="thinking" id="thinking" hidden>
       <button class="thought-head" id="thoughtToggle" type="button" aria-expanded="true">
-        <span class="thought-mark" aria-hidden="true">✦</span>
+        <span class="thought-mark" aria-hidden="true"></span>
         <span class="thought-label" id="thoughtLabel" role="status" aria-live="polite">Thinking…</span>
         <span class="thought-timer" id="thoughtTimer">0.0s</span>
         <span class="thought-chevron" aria-hidden="true">⌄</span>
@@ -156,14 +164,24 @@
     </section>
     <div id="result" class="result" style="display: none;"></div>
     <button class="copy" id="copyBtn" aria-label="Copy to clipboard" style="display: none;">Copy</button>
-    <p class="instructions">
-      The rewritten prompt appears below. Click “Copy” to copy it to your clipboard.
-      Submit another prompt below to clear and reset.
-    </p>
+  </div>
+
+  <div class="composer-dock">
+    <form class="prompt-bar" id="promptForm">
+      <textarea id="prompt" rows="1" placeholder="Write your prompt…" aria-label="Prompt input"></textarea>
+      <div class="prompt-bar__tools">
+        <span class="prompt-hint">Enter to send · Shift + Enter for a new line</span>
+        <button id="submit" type="submit" aria-label="Send prompt" disabled>
+          <svg class="send-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+          <span class="send-stop" aria-hidden="true"></span>
+        </button>
+      </div>
+    </form>
   </div>
 
   <script>
     const textarea = document.getElementById('prompt');
+    const promptForm = document.getElementById('promptForm');
     const submit = document.getElementById('submit');
     const resultDiv = document.getElementById('result');
     const copyBtn = document.getElementById('copyBtn');
@@ -223,7 +241,8 @@
       resultDiv.innerHTML = '';
 
       submit.disabled = true;
-      submit.textContent = 'Refining…';
+      submit.setAttribute('aria-label', 'Rephrasing prompt');
+      submit.setAttribute('data-busy', '');
       startThinking();
 
       try {
@@ -252,18 +271,28 @@
       } catch (err) {
         resultDiv.style.display = 'block';
         const error = document.createElement('p');
-        error.style.color = '#ff7777';
+        error.style.color = '#fff';
         error.textContent = `Error: ${err.message}`;
         resultDiv.replaceChildren(error);
       } finally {
         stopThinking();
         submit.disabled = false;
-        submit.textContent = '✨  Refine another prompt';
+        submit.setAttribute('aria-label', 'Send prompt');
+        submit.removeAttribute('data-busy');
+        submit.disabled = !textarea.value.trim();
       }
     }
 
-    // Wire the visible button to the same request handler used by Enter.
-    submit.addEventListener('click', submitPrompt);
+    promptForm.addEventListener('submit', event => {
+      event.preventDefault();
+      submitPrompt();
+    });
+
+    textarea.addEventListener('input', () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+      submit.disabled = !textarea.value.trim();
+    });
 
     // Copy to clipboard
     copyBtn.addEventListener('click', async () => {

@@ -9,7 +9,7 @@ starts the local server when needed, and opens the interface in the browser.
 
 $ErrorActionPreference = 'Stop'
 $projDir = $PSScriptRoot
-$serverUrl = 'http://127.0.0.1:6767/'
+$serverUrl = 'http://127.0.0.1:6768/'
 $stdoutLog = Join-Path $env:TEMP 'rephrase-server-out.log'
 $stderrLog = Join-Path $env:TEMP 'rephrase-server-err.log'
 
@@ -84,9 +84,9 @@ if (-not $serverAlreadyRunning) {
     }
     Write-Host "Server started (PID $($proc.Id)). Logs: $stderrLog" -ForegroundColor Green
 } else {
-    Write-Host 'Server already running on port 6767.' -ForegroundColor Yellow
+    Write-Host 'Server already running on port 6768.' -ForegroundColor Yellow
 }
 
 Write-Host "Opening $serverUrl" -ForegroundColor Cyan
-Start-Process -FilePath $serverUrl
+Start-Process -FilePath $env:ComSpec -ArgumentList @('/c', 'start', '', $serverUrl) -WindowStyle Hidden
 Write-Host 'Rephrase is running. Close the server process to stop it.' -ForegroundColor Green

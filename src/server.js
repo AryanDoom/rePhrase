@@ -3,18 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { rephrasePrompt } from "./rephrase.js";
 
-const PORT = 6767;
+const PORT = Number(process.env.REPHRASE_PORT || 6768);
 const HOST = "127.0.0.1";
-const HTML_PATH = path.join("public", "index.html");
-
-// Read the HTML once at startup
-let htmlContent;
-try {
-  htmlContent = fs.readFileSync(HTML_PATH, "utf8");
-} catch (err) {
-  console.error("Failed to load HTML:", err);
-  process.exit(1);
-}
+const HTML_PATH = path.resolve("public", "index.html");
 
 // Ensure GEMINI_API_KEY is available
 const apiKey = process.env.GEMINI_API_KEY;
@@ -43,8 +34,17 @@ function onRequest(req, res) {
 
   // GET / — serve the HTML page
   if (url === "/" || url === "/index.html") {
-    res.writeHead(200, { "Content-Type": "text/html" });
-    res.end(htmlContent);
+    try {
+      const htmlContent = fs.readFileSync(HTML_PATH, "utf8");
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store, max-age=0",
+      });
+      res.end(htmlContent);
+    } catch (err) {
+      console.error("Failed to load HTML:", err);
+      sendJSON(res, 500, { error: "The web interface could not be loaded." });
+    }
     return;
   }
 
