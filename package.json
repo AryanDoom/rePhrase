@@ -1,0 +1,14 @@
+{
+  "name": "rephrase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode custom tool that rephrases rough prompts using Gemini",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@opencode-ai/plugin": "1.18.35"
+  }
+}
