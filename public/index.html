@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rephrase</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #111114;
+      --muted: #8a8a94;
+      --accent: #f6f4ff;
+      --glow: #b69cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--accent);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      background-image: radial-gradient(ellipse at 50% 0%, #38275a33, transparent 55%);
+    }
+    /* Remove all default margins/paddings from html */
+    html { height: 100%; margin: 0; padding: 0; }
+    /* Centered container */
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      padding: clamp(1.25rem, 5vw, 4rem);
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .brand { color: #b8a3ec; text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; margin-bottom: 1rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -.06em; margin: 0 0 .6rem; }
+    .intro { color: var(--muted); margin: 0 0 2rem; }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      font-size: 1rem;
+      padding: 1rem;
+      background: #111114;
+      border: 1px solid #34313d;
+      color: #fff;
+      border-radius: 14px;
+      resize: vertical;
+      margin-bottom: 1.5rem;
+      font-family: inherit;
+      line-height: 1.55;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea:focus { outline: none; border-color: #9d7ee5; box-shadow: 0 0 0 4px #9d7ee51c; }
+    button {
+      font-size: 1rem;
+      padding: 0.7rem 1.4rem;
+      background: #a88be9;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    button:hover { background: #b99df5; }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    button:disabled {
+      background: #4e4268;
+      cursor: default;
+    }
+    .result {
+      text-align: left;
+      width: 100%;
+      margin-top: 2rem;
+    }
+    .thinking { width: 100%; margin: .25rem 0 1rem; color: #d9caff; }
+    .thinking[hidden] { display: none; }
+    .thought-head { width: 100%; display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; background: #17151d; border: 1px solid #342b43; border-radius: 12px; color: inherit; text-align: left; }
+    .thought-mark { color: #c0a2ff; display: inline-flex; opacity: .55; transition: opacity .35s ease; }
+    .thinking[data-working] .thought-mark { animation: breathe 1.6s ease-in-out infinite; }
+    .thought-label { flex: 1; position: relative; overflow: hidden; }
+    .thought-label::after { content: ''; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(100deg, transparent, #ffffff16, transparent); }
+    .thinking[data-working] .thought-label::after { animation: shimmer 1.8s linear infinite; }
+    .thought-timer { color: #92889f; font-variant-numeric: tabular-nums; font-size: .85rem; }
+    .thought-chevron { color: #92889f; transition: transform .2s; }
+    .thinking[data-open] .thought-chevron { transform: rotate(180deg); }
+    .thought-steps { display: grid; gap: .65rem; padding: .9rem 1rem .35rem 1.25rem; color: #958f9d; font-size: .88rem; }
+    .thinking:not([data-open]) .thought-steps { display: none; }
+    .thought-step { display: flex; align-items: center; gap: .65rem; }
+    .thought-step[data-done] { color: #c7bdde; }
+    .step-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #b69cff; box-shadow: 0 0 0 .25rem #b69cff20; }
+    .thought-step[data-done] .step-dot { width: .42rem; height: .42rem; margin: .04rem; background: #76688f; box-shadow: none; }
+    .thought-step[data-current] .step-dot { animation: breathe 1s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: .45; transform: scale(.82); } }
+    @keyframes shimmer { to { transform: translateX(110%); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+    .result pre {
+      background: #111;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .copy {
+      margin-top: 0.8rem;
+      padding: 0.6rem 1.2rem;
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      float: right;
+    }
+    .copy:focus { outline: 2px solid #fff; }
+    .instructions {
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.4;
+      max-width: 100%;
+    }
+    .instructions a {
+      color: #66d;
+      text-decoration: none;
+    }
+    .instructions a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">Rephrase · Prompt studio</div>
+    <h1>Make your prompt<br>clearer.</h1>
+    <p class="intro">Turn a rough thought into a prompt that gets better results.</p>
+    <textarea id="prompt" placeholder="Paste your prompt here..." aria-label="Prompt input"></textarea>
+    <button id="submit" aria-label="Submit prompt">✨ &nbsp;Refine prompt</button>
+    <section class="thinking" id="thinking" hidden>
+      <button class="thought-head" id="thoughtToggle" type="button" aria-expanded="true">
+        <span class="thought-mark" aria-hidden="true">✦</span>
+        <span class="thought-label" id="thoughtLabel" role="status" aria-live="polite">Thinking…</span>
+        <span class="thought-timer" id="thoughtTimer">0.0s</span>
+        <span class="thought-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="thought-steps" id="thoughtSteps">
+        <div class="thought-step" data-step="0" data-current><span class="step-dot"></span>Sending your prompt</div>
+        <div class="thought-step" data-step="1"><span class="step-dot"></span>Waiting for the rewrite</div>
+        <div class="thought-step" data-step="2"><span class="step-dot"></span>Preparing your result</div>
+      </div>
+    </section>
+    <div id="result" class="result" style="display: none;"></div>
+    <button class="copy" id="copyBtn" aria-label="Copy to clipboard" style="display: none;">Copy</button>
+    <p class="instructions">
+      The rewritten prompt appears below. Click “Copy” to copy it to your clipboard.
+      Submit another prompt below to clear and reset.
+    </p>
+  </div>
+
+  <script>
+    const textarea = document.getElementById('prompt');
+    const submit = document.getElementById('submit');
+    const resultDiv = document.getElementById('result');
+    const copyBtn = document.getElementById('copyBtn');
+    const thinking = document.getElementById('thinking');
+    const thoughtToggle = document.getElementById('thoughtToggle');
+    const thoughtLabel = document.getElementById('thoughtLabel');
+    const thoughtTimer = document.getElementById('thoughtTimer');
+    const thoughtSteps = [...document.querySelectorAll('.thought-step')];
+    let timerInterval;
+    let expanded = true;
+
+    thoughtToggle.addEventListener('click', () => {
+      expanded = !expanded;
+      thinking.toggleAttribute('data-open', expanded);
+      thoughtToggle.setAttribute('aria-expanded', String(expanded));
+    });
+
+    function startThinking() {
+      thinking.hidden = false;
+      thinking.setAttribute('data-open', '');
+      expanded = true;
+      thoughtToggle.setAttribute('aria-expanded', 'true');
+      thinking.setAttribute('data-working', '');
+      thoughtLabel.textContent = 'Thinking…';
+      thoughtSteps.forEach((step, i) => {
+        step.toggleAttribute('data-done', false);
+        step.toggleAttribute('data-current', i === 0);
+      });
+      const started = Date.now();
+      timerInterval = setInterval(() => {
+        thoughtTimer.textContent = `${((Date.now() - started) / 1000).toFixed(1)}s`;
+      }, 100);
+    }
+
+    function setThoughtStep(active) {
+      thoughtSteps.forEach((step, i) => {
+        step.toggleAttribute('data-done', i < active);
+        step.toggleAttribute('data-current', i === active);
+      });
+    }
+
+    function stopThinking() {
+      clearInterval(timerInterval);
+      thinking.removeAttribute('data-working');
+      thoughtSteps.forEach(step => step.removeAttribute('data-current'));
+      thoughtSteps.forEach(step => step.setAttribute('data-done', ''));
+      thoughtLabel.textContent = `Thought for ${thoughtTimer.textContent}`;
+    }
+
+    async function submitPrompt() {
+      const prompt = textarea.value.trim();
+      if (!prompt) return;
+
+      // Clear previous result
+      resultDiv.style.display = 'none';
+      copyBtn.style.display = 'none';
+      resultDiv.innerHTML = '';
+
+      submit.disabled = true;
+      submit.textContent = 'Refining…';
+      startThinking();
+
+      try {
+        const resp = await fetch('/api/rephrase', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        setThoughtStep(1);
+
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.error || 'API request failed');
+        }
+
+        const data = await resp.json();
+        setThoughtStep(2);
+        const rewritten = data.result;
+
+        // Display result
+        resultDiv.style.display = 'block';
+        const pre = document.createElement('pre');
+        pre.textContent = rewritten;
+        resultDiv.replaceChildren(pre);
+        copyBtn.style.display = 'block';
+      } catch (err) {
+        resultDiv.style.display = 'block';
+        const error = document.createElement('p');
+        error.style.color = '#ff7777';
+        error.textContent = `Error: ${err.message}`;
+        resultDiv.replaceChildren(error);
+      } finally {
+        stopThinking();
+        submit.disabled = false;
+        submit.textContent = '✨  Refine another prompt';
+      }
+    }
+
+    // Wire the visible button to the same request handler used by Enter.
+    submit.addEventListener('click', submitPrompt);
+
+    // Copy to clipboard
+    copyBtn.addEventListener('click', async () => {
+      const pre = resultDiv.querySelector('pre');
+      if (pre) {
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+        } catch {
+          // Fallback for older browsers
+          const textarea2 = document.createElement('textarea');
+          textarea2.value = pre.textContent;
+          document.body.appendChild(textarea2);
+          textarea2.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea2);
+        }
+      }
+    });
+
+    // Submit on Enter key (Shift+Enter for new line, Enter submits)
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitPrompt();
+      }
+    });
+
+    // Initial focus
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) textarea.focus();
+  </script>
+</body>
+</html>
